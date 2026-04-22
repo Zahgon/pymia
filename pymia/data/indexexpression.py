@@ -20,32 +20,7 @@ class IndexExpression:
 
     def set_indexing(self, indexing: t.Union[int, tuple, slice, t.List[int], t.List[tuple], t.List[list]],
                      axis: t.Union[int, tuple] = None):
-        if indexing is None:
-            self.expression = slice(None)
-            return
-
-        if isinstance(indexing, int) or isinstance(indexing, tuple):
-            indexing = [indexing]
-
-        if axis is None:
-            axis = tuple(range(len(indexing)))
-        if isinstance(axis, int):
-            axis = (axis,)
-
-        expr = [slice(None) for _ in range(max(axis) + 1)]
-        for a, index in zip(axis, indexing):
-            if isinstance(index, int):
-                expr[a] = index
-            elif isinstance(index, (tuple, list)):
-                start, stop = index
-                expr[a] = slice(start, stop)
-            elif isinstance(index, slice):
-                expr[a] = index
-            else:
-                raise ValueError('Unknown type "{}" of index'.format(type(index)))
-
-        # needs to be tuple otherwise exception from h5py while slicing
-        self.expression = tuple(expr)
+        pass
 
     def get_indexing(self):
         """
@@ -53,15 +28,4 @@ class IndexExpression:
             list: a list tuples defining the indexing (i.e., None, index, (start, stop)) at each axis. Can be used to generate
             a new index expression.
         """
-        indexing = []
-        # todo(alainjungo): handle case when self.expression is of type slice
-        for index in self.expression:
-            if index is None:
-                indexing.append(None)
-            elif isinstance(index, slice):
-                indexing.append((index.start, index.stop))
-            elif isinstance(index, int):
-                indexing.append(index)
-            else:
-                raise ValueError("only 'int', 'slice', and 'None' types possible in expression")
-        return indexing
+        pass

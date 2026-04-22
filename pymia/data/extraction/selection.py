@@ -56,7 +56,7 @@ class NonConstantSelection(SelectionStrategy):
 
     @staticmethod
     def _all_equal(image_data):
-        return np.all(image_data == image_data.ravel()[0])
+        pass
 
     def __repr__(self) -> str:
         return '{}({})'.format(self.__class__.__name__, self.loop_axis)

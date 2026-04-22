@@ -57,7 +57,7 @@ class Evaluator(abc.ABC):
 
     def clear(self):
         """Clears the results."""
-        self.results = []
+        pass
 
 
 class SegmentationEvaluator(Evaluator):
@@ -79,7 +79,7 @@ class SegmentationEvaluator(Evaluator):
             label (Union[tuple, int]): The label or a tuple of labels that should be merged.
             description (str): The label's description.
         """
-        self.labels[label] = description
+        pass
 
     def evaluate(self,
                  prediction: typing.Union[sitk.Image, np.ndarray],
@@ -95,53 +95,4 @@ class SegmentationEvaluator(Evaluator):
         Raises:
             ValueError: If no labels are defined (see add_label).
         """
-
-        if not self.labels:
-            raise ValueError('No labels to evaluate defined')
-
-        if isinstance(prediction, sitk.Image) and prediction.GetNumberOfComponentsPerPixel() > 1:
-            raise ValueError('Image has more than one component per pixel')
-
-        if isinstance(reference, sitk.Image) and reference.GetNumberOfComponentsPerPixel() > 1:
-            raise ValueError('Image has more than one component per pixel')
-
-        prediction_array = sitk.GetArrayFromImage(prediction) if isinstance(prediction, sitk.Image) else prediction
-        reference_array = sitk.GetArrayFromImage(reference) if isinstance(reference, sitk.Image) else reference
-
-        for label, label_str in self.labels.items():
-            # get only current label
-            prediction_of_label = np.in1d(prediction_array.ravel(), label, True).reshape(prediction_array.shape).astype(np.uint8)
-            reference_of_label = np.in1d(reference_array.ravel(), label, True).reshape(reference_array.shape).astype(np.uint8)
-
-            # calculate the confusion matrix for ConfusionMatrixMetric
-            confusion_matrix = pymia_metric.ConfusionMatrix(prediction_of_label, reference_of_label)
-
-            # for distance metrics
-            distances = None
-
-            # spacing depends on SimpleITK image properties or an isotropic spacing as fallback
-            def get_spacing():
-                if isinstance(prediction, sitk.Image):
-                    return prediction.GetSpacing()[::-1]
-                else:
-                    return (1.0,) * reference_of_label.ndim  # use isotropic spacing of 1 mm
-
-            # calculate the metrics
-            for param_index, metric in enumerate(self.metrics):
-                if isinstance(metric, pymia_metric.ConfusionMatrixMetric):
-                    metric.confusion_matrix = confusion_matrix
-                # ensure this is checked before NumpyArrayMetric as SpacingMetric is itself a NumpyArrayMetric
-                elif isinstance(metric, pymia_metric.SpacingMetric):
-                    metric.reference = reference_of_label
-                    metric.prediction = prediction_of_label
-                    metric.spacing = get_spacing()
-                elif isinstance(metric, pymia_metric.NumpyArrayMetric):
-                    metric.reference = reference_of_label
-                    metric.prediction = prediction_of_label
-                elif isinstance(metric, pymia_metric.DistanceMetric):
-                    if distances is None:
-                        # calculate distances only once
-                        distances = pymia_metric.Distances(prediction_of_label, reference_of_label, get_spacing())
-                    metric.distances = distances
-
-                self.results.append(Result(id_, label_str, metric.metric, metric.calculate()))
+        pass

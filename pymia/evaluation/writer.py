@@ -45,19 +45,7 @@ class ConsoleWriterHelper:
         Args:
             lines (list of lists): The lines to write. Each line is a list of columns.
         """
-
-        # determine length of each column for output alignment
-        lengths = np.array([list(map(len, row)) for row in lines])
-        lengths = np.max(lengths, axis=0)
-        lengths += (len(lengths) - 1) * [2] + [0, ]  # append two spaces except for last column
-
-        # format with spaces for output alignment
-        out = [[f'{val:<{lengths[idx]}}' for idx, val in enumerate(line)] for line in lines]
-
-        if self.use_logging:
-            logging.info('\n'.join(''.join(line) for line in out))
-        else:
-            print('\n'.join(''.join(line) for line in out), sep='', end='\n')
+        pass
 
 
 class StatisticsAggregator:
@@ -83,27 +71,7 @@ class StatisticsAggregator:
         Returns:
             typing.List[evaluator.Result]: The aggregated results.
         """
-
-        # get unique labels and metrics
-        labels = sorted({result.label for result in results})
-        metrics = sorted({result.metric for result in results})
-
-        aggregated_results = []
-
-        for label in labels:
-            for metric in metrics:
-                # search for results
-                values = [r.value for r in results if r.label == label and r.metric == metric]
-
-                for fn_id, fn in self.functions.items():
-                    aggregated_results.append(evaluator.Result(
-                        fn_id,
-                        label,
-                        metric,
-                        float(fn(values))
-                    ))
-
-        return aggregated_results
+        pass
 
 
 class CSVWriter(Writer):
@@ -129,28 +97,7 @@ class CSVWriter(Writer):
         Args:
             results (typing.List[evaluator.Result]): The evaluation results.
         """
-
-        # get unique ids, labels, and metrics
-        ids = sorted({result.id_ for result in results})
-        labels = sorted({result.label for result in results})
-        metrics = sorted({result.metric for result in results})
-
-        with open(self.path, 'w', newline='') as file:  # creates (and overrides an existing) file
-            writer = csv.writer(file, delimiter=self.delimiter)
-
-            # write header
-            writer.writerow(['SUBJECT', 'LABEL'] + metrics)
-
-            for id_ in ids:
-                for label in labels:
-                    row = [id_, label]
-                    for metric in metrics:
-                        # search for result
-                        value = next(
-                            (r.value for r in results if r.id_ == id_ and r.label == label and r.metric == metric),
-                            None)
-                        row.append(value if value is not None else 'n/a')
-                    writer.writerow(row)
+        pass
 
 
 class ConsoleWriter(Writer):
@@ -173,31 +120,7 @@ class ConsoleWriter(Writer):
         Args:
             results (typing.List[evaluator.Result]): The evaluation results.
         """
-
-        # get unique ids, labels, and metrics
-        ids = sorted({result.id_ for result in results})
-        labels = sorted({result.label for result in results})
-        metrics = sorted({result.metric for result in results})
-
-        # header
-        lines = [['SUBJECT', 'LABEL'] + metrics]
-
-        for id_ in ids:
-            for label in labels:
-                row = [id_, label]
-                for metric in metrics:
-                    # search for result
-                    value = next(
-                        (r.value for r in results if r.id_ == id_ and r.label == label and r.metric == metric),
-                        None)
-                    if value is not None:
-                        # format float with given precision
-                        row.append(value if isinstance(value, str) else f'{value:.{self.precision}f}')
-                    else:
-                        row.append('n/a')
-                lines.append(row)
-
-        self.write_helper.format_and_write(lines)
+        pass
 
 
 class CSVStatisticsWriter(Writer):
@@ -225,16 +148,7 @@ class CSVStatisticsWriter(Writer):
         Args:
             results (typing.List[evaluator.Result]): The evaluation results.
         """
-        aggregated_results = self.aggregator.calculate(results)
-
-        with open(self.path, 'w', newline='') as file:  # creates (and overrides an existing) file
-            writer = csv.writer(file, delimiter=self.delimiter)
-
-            # write header
-            writer.writerow(['LABEL', 'METRIC', 'STATISTIC', 'VALUE'])
-
-            for result in aggregated_results:
-                writer.writerow([result.label, result.metric, result.id_, result.value])
+        pass
 
 
 class ConsoleStatisticsWriter(Writer):
@@ -259,13 +173,4 @@ class ConsoleStatisticsWriter(Writer):
         Args:
             results (typing.List[evaluator.Result]): The evaluation results.
         """
-        aggregated_results = self.aggregator.calculate(results)
-
-        # header
-        lines = [['LABEL', 'METRIC', 'STATISTIC', 'VALUE']]
-
-        for result in aggregated_results:
-            lines.append([result.label, result.metric, result.id_,
-                          result.value if isinstance(result.value, str) else f'{result.value:.{self.precision}f}'])
-
-        self.write_helper.format_and_write(lines)
+        pass

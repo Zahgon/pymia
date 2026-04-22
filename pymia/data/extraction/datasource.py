@@ -62,9 +62,7 @@ class PymiaDatasource:
 
     def close_reader(self):
         """Close the reader."""
-        if self.reader is not None:
-            self.reader.close()
-            self.reader = None
+        pass
 
     def set_extractor(self, extractor: extr.Extractor):
         """Set the extractor(s).
@@ -73,7 +71,7 @@ class PymiaDatasource:
             extractor (.Extractor): Extractor or multiple extractors (:class:`.ComposeExtractor`) extracting the desired
                 data from the dataset.
         """
-        self.extractor = extractor
+        pass
 
     def set_indexing_strategy(self, indexing_strategy: idx.IndexingStrategy, subject_subset: list = None):
         """Set (or modify) the indexing strategy.
@@ -82,20 +80,7 @@ class PymiaDatasource:
             indexing_strategy (.IndexingStrategy): Strategy defining how the data is indexed for reading.
             subject_subset (list): A list of subject identifiers defining a subset of subject to be processed.
         """
-        self.indices.clear()
-        self.indexing_strategy = indexing_strategy
-        with rd.get_reader(self.dataset_path) as reader:
-            all_subjects = reader.get_subjects()
-            last_shape = None  # remember shape to optimize initialization
-            for subject_idx in range(len(all_subjects)):
-                if subject_subset is None or all_subjects[subject_idx] in subject_subset:
-                    current_shape = reader.get_shape(subject_idx)
-                    if not last_shape == current_shape:
-                        subject_indices = self.indexing_strategy(current_shape)
-                        last_shape = current_shape
-
-                    subject_and_indices = zip(len(subject_indices) * [subject_idx], subject_indices)
-                    self.indices.extend(subject_and_indices)
+        pass
 
     def set_transform(self, transform: tfm.Transform):
         """Set the transform.
@@ -103,7 +88,7 @@ class PymiaDatasource:
         Args:
             transform (.Transform): Transformation(s) to be applied to the extracted data.
         """
-        self.transform = transform
+        pass
 
     def get_subjects(self):
         """"Get all the subjects in the dataset.
@@ -111,8 +96,7 @@ class PymiaDatasource:
         Returns:
             list: All subject identifiers in the dataset.
         """
-        with rd.get_reader(self.dataset_path) as reader:
-            return reader.get_subjects()
+        pass
 
     def direct_extract(self, extractor: extr.Extractor, subject_index: int, index_expr: expr.IndexExpression = None,
                        transform: tfm.Transform = None):
@@ -133,24 +117,7 @@ class PymiaDatasource:
         Returns:
             dict: Extracted data in a dictionary. Keys are defined by the used :class:`.Extractor`.
         """
-        if index_expr is None:
-            index_expr = expr.IndexExpression()
-
-        params = {defs.KEY_SUBJECT_INDEX: subject_index, defs.KEY_INDEX_EXPR: index_expr}
-        extracted = {}
-
-        if not self.init_reader_once:
-            with rd.get_reader(self.dataset_path) as reader:
-                extractor.extract(reader, params, extracted)
-        else:
-            if self.reader is None:
-                self.reader = rd.get_reader(self.dataset_path, direct_open=True)
-            extractor.extract(self.reader, params, extracted)
-
-        if transform:
-            extracted = transform(extracted)
-
-        return extracted
+        pass
 
     def __len__(self):
         return len(self.indices)

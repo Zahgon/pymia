@@ -112,43 +112,31 @@ class Hdf5Reader(Reader):
 
     def get_subject_entries(self) -> list:
         """see :meth:`.Reader.get_subject_entries`"""
-        nb_subjects = len(self.get_subjects())
-        return [defs.subject_index_to_str(i, nb_subjects) for i in range(nb_subjects)]
+        pass
 
     def get_shape(self, subject_index: int) -> list:
         """see :meth:`.Reader.get_shape`"""
-        return self.read(defs.LOC_SHAPE_PLACEHOLDER.format(self.category), expr.IndexExpression(subject_index)).tolist()
+        pass
 
     def get_subjects(self) -> list:
         """see :meth:`.Reader.get_subjects`"""
-        return byte_converter.convert_to_string(self.read(defs.LOC_SUBJECT))
+        pass
 
     def read(self, entry: str, index: expr.IndexExpression = None):
         """see :meth:`.Reader.read`"""
-        if index is None:
-            data = self.h5[entry][()]  # need () instead of util.IndexExpression(None) [which is equal to slice(None)]
-        else:
-            data = self.h5[entry][index.expression]
-
-        if isinstance(data, np.ndarray) and data.dtype == np.object:
-            return data.tolist()
-        # if h5py.check_dtype(vlen=self.h5[entry].dtype) == str and not isinstance(data, str):
-        #     return data.tolist()
-        return data
+        pass
 
     def has(self, entry: str) -> bool:
         """see :meth:`.Reader.has`"""
-        return entry in self.h5
+        pass
 
     def open(self):
         """see :meth:`.Reader.open`"""
-        self.h5 = h5py.File(self.file_path, mode='r', libver='latest')
+        pass
 
     def close(self):
         """see :meth:`.Reader.close`"""
-        if self.h5 is not None:
-            self.h5.close()
-            self.h5 = None
+        pass
 
 
 def get_reader(file_path: str, direct_open: bool = False) -> Reader:

@@ -24,12 +24,7 @@ class SubjectFile:
         self._check_validity()
 
     def _check_validity(self):
-        all_file_ids = []
-        for file_category in self.categories.values():
-            all_file_ids.extend(file_category.entries.keys())
-
-        if len(all_file_ids) > len(set(all_file_ids)):
-            raise ValueError('Identifiers must be unique')
+        pass
 
     def get_all_files(self):
         """
@@ -37,8 +32,4 @@ class SubjectFile:
             dict: All file path entries of a subject `flattened` (without groups/category).
 
         """
-        all_files = {}
-        for file_category in self.categories.values():
-            for id_, filename in file_category.entries.items():
-                all_files[id_] = filename
-        return all_files
+        pass

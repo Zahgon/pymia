@@ -29,7 +29,7 @@ class BinaryThreshold(pymia_fltr.Filter):
         Returns:
             sitk.Image: The filtered image.
         """
-        return self.filter.Execute(image)
+        pass
 
 
 class LargestNConnectedComponents(pymia_fltr.Filter):
@@ -65,15 +65,7 @@ class LargestNConnectedComponents(pymia_fltr.Filter):
         Returns:
             sitk.Image: The filtered image.
         """
-
-        image = sitk.ConnectedComponent(image)
-        image = sitk.RelabelComponent(image)
-
-        if self.consecutive_component_labels:
-            return sitk.Threshold(image, lower=1, upper=self.number_of_components, outsideValue=0)
-        else:
-            return sitk.BinaryThreshold(image, lowerThreshold=1, upperThreshold=self.number_of_components,
-                                        insideValue=1, outsideValue=0)
+        pass
 
     def __str__(self):
         """Gets a printable string representation.

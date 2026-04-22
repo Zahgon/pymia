@@ -51,8 +51,7 @@ class FilterPipeline:
             filter_ (Filter): A filter.
             params (FilterParams): The filter parameters.
         """
-        self.filters.append(filter_)
-        self.params.append(params)  # params must have the same length as filters
+        pass
 
     def set_param(self, params: FilterParams, filter_index: int):
         """Sets an image-specific parameter for a filter.
@@ -63,7 +62,7 @@ class FilterPipeline:
             params (FilterParams): The parameter(s).
             filter_index (int): The filter's index the parameters belong to.
         """
-        self.params[filter_index] = params
+        pass
 
     def execute(self, image: sitk.Image) -> sitk.Image:
         """Executes the filter pipeline on an image.
@@ -74,10 +73,7 @@ class FilterPipeline:
         Returns:
             sitk.Image: The filtered image.
         """
-        for param_index, filter_ in enumerate(self.filters):
-            image = filter_.execute(image, self.params[param_index])
-
-        return image
+        pass
 
     def __str__(self):
         """Gets a printable string representation.

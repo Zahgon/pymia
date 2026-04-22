@@ -44,16 +44,7 @@ class RegistrationCallback(abc.ABC):
             moving_image (sitk.Image): The moving image.
             transform (sitk.Transform): The transformation.
         """
-        self.registration_method = registration_method
-        self.fixed_image = fixed_image
-        self.moving_image = moving_image
-        self.transform = transform
-        # link the callback functions to the events
-        self.registration_method.AddCommand(sitk.sitkStartEvent, self.registration_started)
-        self.registration_method.AddCommand(sitk.sitkEndEvent, self.registration_ended)
-        self.registration_method.AddCommand(sitk.sitkMultiResolutionIterationEvent,
-                                            self.registration_resolution_changed)
-        self.registration_method.AddCommand(sitk.sitkIterationEvent, self.registration_iteration_ended)
+        pass
 
     def registration_ended(self):
         """Callback for the EndEvent."""
@@ -206,54 +197,7 @@ class MultiModalRegistration(pymia_fltr.Filter):
         Returns:
             sitk.Image: The registered image.
         """
-
-        if params is None:
-            raise ValueError("params is not defined")
-        dimension = image.GetDimension()
-        if dimension not in (2, 3):
-            raise ValueError('Image dimension {} is not among the accepted (2, 3)'.format(dimension))
-
-        # set a transform that is applied to the moving image to initialize the registration
-        if self.registration_type == RegistrationType.BSPLINE:
-            transform_domain_mesh_size = [10] * image.GetDimension()
-            initial_transform = sitk.BSplineTransformInitializer(params.fixed_image, transform_domain_mesh_size)
-        else:
-            if self.registration_type == RegistrationType.RIGID:
-                transform_type = sitk.VersorRigid3DTransform() if dimension == 3 else sitk.Euler2DTransform()
-            elif self.registration_type == RegistrationType.AFFINE:
-                transform_type = sitk.AffineTransform(dimension)
-            elif self.registration_type == RegistrationType.SIMILARITY:
-                transform_type = sitk.Similarity3DTransform() if dimension == 3 else sitk.Similarity2DTransform()
-            else:
-                raise ValueError('not supported registration_type')
-
-            initial_transform = sitk.CenteredTransformInitializer(sitk.Cast(params.fixed_image,
-                                                                            image.GetPixelIDValue()),
-                                                                  image,
-                                                                  transform_type,
-                                                                  sitk.CenteredTransformInitializerFilter.GEOMETRY)
-
-        self.registration.SetInitialTransform(initial_transform, inPlace=True)
-
-        if params.fixed_image_mask:
-            self.registration.SetMetricFixedMask(params.fixed_image_mask)
-
-        if params.callbacks is not None:
-            for callback in params.callbacks:
-                callback.set_params(self.registration, params.fixed_image, image, initial_transform)
-
-        self.transform = self.registration.Execute(sitk.Cast(params.fixed_image, sitk.sitkFloat32),
-                                                   sitk.Cast(image, sitk.sitkFloat32))
-
-        if self.verbose:
-            print('MultiModalRegistration:\n Final metric value: {0}'.format(self.registration.GetMetricValue()))
-            print(' Optimizer\'s stopping condition, {0}'.format(
-                self.registration.GetOptimizerStopConditionDescription()))
-        elif self.number_of_iterations == self.registration.GetOptimizerIteration():
-            print('MultiModalRegistration: Optimizer terminated at number of iterations and did not converge!')
-
-        return sitk.Resample(image, params.fixed_image, self.transform, self.resampling_interpolator, 0.0,
-                             image.GetPixelIDValue())
+        pass
 
     def __str__(self):
         """Gets a nicely printable string representation.
@@ -295,24 +239,19 @@ class PlotOnResolutionChangeCallback(RegistrationCallback):
 
     def registration_ended(self):
         """Callback for the EndEvent."""
-        self._write_image('end')
+        pass
 
     def registration_started(self):
         """Callback for the StartEvent."""
-        self.resolution = 0
+        pass
 
     def registration_resolution_changed(self):
         """Callback for the MultiResolutionIterationEvent."""
-        self._write_image('res' + str(self.resolution))
-        self.resolution = self.resolution + 1
+        pass
 
     def registration_iteration_ended(self):
         """Callback for the IterationEvent."""
 
     def _write_image(self, file_name_suffix: str):
         """Writes an image."""
-        file_name = os.path.join(self.plot_dir, self.file_name_prefix + '_' + file_name_suffix + '.mha')
-
-        moving_transformed = sitk.Resample(self.moving_image, self.fixed_image, self.transform,
-                                           sitk.sitkLinear, 0.0, self.moving_image.GetPixelIDValue())
-        sitk.WriteImage(moving_transformed, file_name)
+        pass

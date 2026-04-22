@@ -19,8 +19,7 @@ class MeanAbsoluteError(NumpyArrayMetric):
 
     def calculate(self):
         """Calculates the mean absolute error."""
-
-        return np.mean(np.abs(self.reference - self.prediction))
+        pass
 
 
 class MeanSquaredError(NumpyArrayMetric):
@@ -35,8 +34,7 @@ class MeanSquaredError(NumpyArrayMetric):
 
     def calculate(self):
         """Calculates the mean squared error."""
-
-        return np.mean(np.square(self.reference - self.prediction))
+        pass
 
 
 class RootMeanSquaredError(NumpyArrayMetric):
@@ -51,8 +49,7 @@ class RootMeanSquaredError(NumpyArrayMetric):
 
     def calculate(self):
         """Calculates the root mean squared error."""
-
-        return np.sqrt(np.mean(np.square(self.reference - self.prediction)))
+        pass
 
 
 class NormalizedRootMeanSquaredError(NumpyArrayMetric):
@@ -67,9 +64,7 @@ class NormalizedRootMeanSquaredError(NumpyArrayMetric):
 
     def calculate(self):
         """Calculates the normalized root mean squared error."""
-
-        rmse = np.sqrt(np.mean(np.square(self.reference - self.prediction)))
-        return rmse / (self.reference.max() - self.reference.min())
+        pass
 
 
 class CoefficientOfDetermination(NumpyArrayMetric):
@@ -88,13 +83,7 @@ class CoefficientOfDetermination(NumpyArrayMetric):
         See Also:
             https://stackoverflow.com/a/45538060
         """
-        y_true = self.reference.flatten()
-        y_predicted = self.prediction.flatten()
-
-        sse = sum((y_true - y_predicted) ** 2)
-        tse = (len(y_true) - 1) * np.var(y_true, ddof=1)
-        r2_score = 1 - (sse / tse)
-        return r2_score
+        pass
 
 
 class PeakSignalToNoiseRatio(NumpyArrayMetric):
@@ -109,8 +98,7 @@ class PeakSignalToNoiseRatio(NumpyArrayMetric):
 
     def calculate(self):
         """Calculates the peak signal to noise ratio."""
-        psnr = skimage.metrics.peak_signal_noise_ratio(self.reference, self.prediction, data_range=self.reference.max())
-        return psnr
+        pass
 
 
 class StructuralSimilarityIndexMeasure(NumpyArrayMetric):
@@ -125,13 +113,4 @@ class StructuralSimilarityIndexMeasure(NumpyArrayMetric):
 
     def calculate(self):
         """Calculates the structural similarity index measure."""
-        if self.reference.ndim == 2:
-            ssim = skimage.metrics.structural_similarity(self.reference, self.prediction, data_range=self.reference.max())
-        elif self.reference.ndim == 3:
-            ssim = skimage.metrics.structural_similarity(self.reference, self.prediction, data_range=self.reference.max(),
-                                                         multichannelbool=True)
-        else:
-            warnings.warn('Unable to compute StructuralSimilarityIndexMeasure for images of dimension other than 2 or 3.',
-                          NotComputableMetricWarning)
-            ssim = float('-inf')
-        return ssim
+        pass

@@ -41,7 +41,7 @@ class Assembler(abc.ABC):
 
 
 def numpy_zeros(shape: tuple, assembling_key: str, subject_index: int):
-    return np.zeros(shape)
+    pass
 
 
 class SubjectAssembler(Assembler):
@@ -71,68 +71,28 @@ class SubjectAssembler(Assembler):
     @property
     def subjects_ready(self):
         """see :meth:`Assembler.subjects_ready`"""
-        return self._subjects_ready.copy()
+        pass
 
     def add_batch(self, to_assemble: typing.Union[np.ndarray, typing.Dict[str, np.ndarray]], sample_indices: np.ndarray,
                   last_batch=False, **kwargs):
-        if not isinstance(to_assemble, dict):
-            to_assemble = {'__prediction': to_assemble}
-
-        sample_indices = sample_indices.tolist()  # to ensure that not np.int64 entries, but int
-
-        for batch_idx, sample_idx in enumerate(sample_indices):
-            self.add_sample(to_assemble, batch_idx, sample_idx)
-
-        if last_batch:
-            # to prevent from last batch to be ignored
-            self.end()
+        pass
 
     def end(self):
-        self._subjects_ready = set(self.predictions.keys())
+        pass
 
     def add_sample(self, to_assemble, batch_idx, sample_idx):
-        subject_index, index_expression = self.datasource.indices[sample_idx]
-
-        # initialize subject
-        if subject_index not in self.predictions and not self.predictions:  # fist subject
-            self.predictions[subject_index] = self._init_new_subject(to_assemble, subject_index)
-        elif subject_index not in self.predictions:  # new subject
-            self._subjects_ready = set(self.predictions.keys())
-            self.predictions[subject_index] = self._init_new_subject(to_assemble, subject_index)
-
-        for key in to_assemble:
-            data = to_assemble[key][batch_idx]
-            if self.assemble_interaction_fn:
-                data, index_expression = self.assemble_interaction_fn(key, data, index_expression)
-            self.predictions[subject_index][key][index_expression.expression] = data
+        pass
 
     def _init_new_subject(self, to_assemble, subject_index):
-        subject_prediction = {}
-
-        extractor = extr.ImagePropertyShapeExtractor(numpy_format=True)
-        subject_shape = self.datasource.direct_extract(extractor, subject_index)[defs.KEY_SHAPE]
-        for key in to_assemble:
-            assemble_shape = subject_shape + (to_assemble[key].shape[-1],)
-            subject_prediction[key] = self.zero_fn(assemble_shape, key, subject_index)
-        return subject_prediction
+        pass
 
     def get_assembled_subject(self, subject_index: int):
         """see :meth:`Assembler.get_assembled_subject`"""
-        try:
-            self._subjects_ready.remove(subject_index)
-        except KeyError:
-            # check if subject is assembled but not listed as ready
-            # this can happen if only one subject was assembled or last
-            if subject_index not in self.predictions:
-                raise ValueError('Subject with index {} not in assembler'.format(subject_index))
-        assembled = self.predictions.pop(subject_index)
-        if '__prediction' in assembled:
-            return assembled['__prediction']
-        return assembled
+        pass
 
 
 def mean_merge_fn(planes: list):
-    return np.stack(planes).mean(axis=0)
+    pass
 
 
 class AssembleInteractionFn:
@@ -203,88 +163,20 @@ class PlaneSubjectAssembler(Assembler):
     @property
     def subjects_ready(self):
         """see :meth:`Assembler.subjects_ready`"""
-        return self._subjects_ready.copy()
+        pass
 
     def add_batch(self, to_assemble: typing.Union[np.ndarray, typing.Dict[str, np.ndarray]], sample_indices: np.ndarray,
                   last_batch=False, **kwargs):
         """see :meth:`Assembler.add_batch`"""
-
-        if not isinstance(to_assemble, dict):
-            to_assemble = {'__prediction': to_assemble}
-
-        sample_indices = sample_indices.tolist()  # to ensure that not np.int64 entries, but int
-
-        for batch_idx, sample_idx in enumerate(sample_indices):
-            subject_index, index_expression = self.datasource.indices[sample_idx]
-
-            plane_dimension = self._get_plane_dimension(index_expression)
-
-            if plane_dimension not in self.planes:
-                self.planes[plane_dimension] = SubjectAssembler(self.datasource, self.zero_fn)
-
-            indexing = index_expression.get_indexing()
-            if not isinstance(indexing, list):
-                indexing = [indexing]
-
-            extractor = extr.ImagePropertyShapeExtractor(numpy_format=True)
-            required_plane_shape = self.datasource.direct_extract(extractor, subject_index)[defs.KEY_SHAPE]
-
-            index_at_plane = indexing[plane_dimension]
-            if isinstance(index_at_plane, tuple):
-                # is a range in the off plane direction (tuple)
-                required_off_plane_size = index_at_plane[1] - index_at_plane[0]
-                required_plane_shape[plane_dimension] = required_off_plane_size
-            else:  # isinstance of int
-                # is one slice in off plane direction (int)
-                required_plane_shape.pop(plane_dimension)
-            transform = tfm.SizeCorrection(tuple(required_plane_shape), entries=tuple(to_assemble.keys()))
-            self.planes[plane_dimension].assemble_interaction_fn = ApplyTransformInteractionFn(transform)
-
-            self.planes[plane_dimension].add_sample(to_assemble, batch_idx, sample_idx)
-
-        ready = None
-        for plane_assembler in self.planes.values():
-            if last_batch:
-                plane_assembler.end()
-
-            if ready is None:
-                ready = set(plane_assembler.subjects_ready)
-            else:
-                ready.intersection_update(plane_assembler.subjects_ready)
-        self._subjects_ready = ready
+        pass
 
     def get_assembled_subject(self, subject_index: int):
         """see :meth:`Assembler.get_assembled_subject`"""
-        try:
-            self._subjects_ready.remove(subject_index)
-        except KeyError:
-            # check if subject is assembled but not listed as ready
-            # this can happen if only one subject was assembled or last
-            if subject_index not in self.planes[0].predictions:
-                raise ValueError('Subject with index {} not in assembler'.format(subject_index))
-
-        assembled = {}
-        for plane in self.planes.values():
-            ret_val = plane.get_assembled_subject(subject_index)
-            if not isinstance(ret_val, dict):
-                ret_val = {'__prediction': ret_val}
-            for key, value in ret_val.items():
-                assembled.setdefault(key, []).append(value)
-
-        for key in assembled:
-            assembled[key] = self.merge_fn(assembled[key])
-
-        if '__prediction' in assembled:
-            return assembled['__prediction']
-        return assembled
+        pass
 
     @staticmethod
     def _get_plane_dimension(index_expr):
-        for i, entry in enumerate(index_expr.expression):
-            if isinstance(entry, int):
-                return i
-            if isinstance(entry, slice) and entry != slice(None):
-                return i
+        pass
 
 
 class Subject2dAssembler(Assembler):
@@ -306,34 +198,13 @@ class Subject2dAssembler(Assembler):
     @property
     def subjects_ready(self):
         """see :meth:`Assembler.subjects_ready`"""
-        return self._subjects_ready.copy()
+        pass
 
     def add_batch(self, to_assemble: typing.Union[np.ndarray, typing.Dict[str, np.ndarray]], sample_indices: np.ndarray,
                   last_batch=False, **kwargs):
         """see :meth:`Assembler.add_batch`"""
-
-        if not isinstance(to_assemble, dict):
-            to_assemble = {'__prediction': to_assemble}
-
-        sample_indices = sample_indices.tolist()  # to ensure that not np.int64 entries, but int
-
-        for batch_idx, sample_idx in enumerate(sample_indices):
-            subject_index, _ = self.datasource.indices[sample_idx]
-
-            for key in to_assemble:
-                self.predictions.setdefault(subject_index, {})[key] = to_assemble[key][batch_idx]
-                self._subjects_ready.add(subject_index)
+        pass
 
     def get_assembled_subject(self, subject_index):
         """see :meth:`Assembler.get_assembled_subject`"""
-        try:
-            self._subjects_ready.remove(subject_index)
-        except KeyError:
-            # check if subject is assembled but not listed as ready
-            # this can happen if only one subject was assembled or last
-            if subject_index not in self.predictions:
-                raise ValueError('Subject with index {} not in assembler'.format(subject_index))
-        assembled = self.predictions.pop(subject_index)
-        if '__prediction' in assembled:
-            return assembled['__prediction']
-        return assembled
+        pass

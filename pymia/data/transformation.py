@@ -38,23 +38,7 @@ class LoopEntryTransform(Transform, abc.ABC):
 
     @staticmethod
     def loop_entries(sample: dict, fn, entries, loop_axis=None):
-        for entry in entries:
-            if entry not in sample:
-                if raise_error_if_entry_not_extracted:
-                    raise ValueError(ENTRY_NOT_EXTRACTED_ERR_MSG.format(entry))
-                continue
-
-            np_entry = check_and_return(sample[entry], np.ndarray)
-
-            if loop_axis is None:
-                np_entry = fn(np_entry, entry)
-            else:
-                slicing = [slice(None) for _ in range(np_entry.ndim)]
-                for i in range(np_entry.shape[loop_axis]):
-                    slicing[loop_axis] = i
-                    np_entry[tuple(slicing)] = fn(np_entry[tuple(slicing)], entry, i)
-            sample[entry] = np_entry
-        return sample
+        pass
 
     def __call__(self, sample: dict) -> dict:
         return self.loop_entries(sample, self.transform_entry, self.entries, self.loop_axis)
@@ -72,16 +56,11 @@ class IntensityRescale(LoopEntryTransform):
         self.upper = upper
 
     def transform_entry(self, np_entry, entry, loop_i=None) -> np.ndarray:
-        return self._normalize(np_entry, self.lower, self.upper)
+        pass
 
     @staticmethod
     def _normalize(arr: np.ndarray, lower, upper):
-        dtype = arr.dtype
-        min_, max_ = arr.min(), arr.max()
-        if min_ == max_:
-            raise ValueError('cannot normalize when min == max')
-        arr = (arr - min_) / (max_ - min_) * (upper - lower) + lower
-        return arr.astype(dtype)
+        pass
 
 
 class IntensityNormalization(LoopEntryTransform):
@@ -91,13 +70,11 @@ class IntensityNormalization(LoopEntryTransform):
         self.normalize_fn = self._normalize
 
     def transform_entry(self, np_entry, entry, loop_i=None) -> np.ndarray:
-        if not np.issubdtype(np_entry.dtype, np.floating):
-            raise ValueError('Array must be floating type')
-        return self._normalize(np_entry)
+        pass
 
     @staticmethod
     def _normalize(arr: np.ndarray):
-        return (arr - arr.mean()) / arr.std()
+        pass
 
 
 class LambdaTransform(LoopEntryTransform):
@@ -107,7 +84,7 @@ class LambdaTransform(LoopEntryTransform):
         self.lambda_fn = lambda_fn
 
     def transform_entry(self, np_entry, entry, loop_i=None) -> np.ndarray:
-        return self.lambda_fn(np_entry)
+        pass
 
 
 class ClipPercentile(LoopEntryTransform):
@@ -121,14 +98,10 @@ class ClipPercentile(LoopEntryTransform):
         self.lower_percentile = lower_percentile
 
     def transform_entry(self, np_entry, entry, loop_i=None) -> np.ndarray:
-        return self._clip(np_entry)
+        pass
 
     def _clip(self, arr: np.ndarray):
-        upper_max = np.percentile(arr, self.upper_percentile)
-        arr[arr > upper_max] = upper_max
-        lower_max = np.percentile(arr, self.lower_percentile)
-        arr[arr < lower_max] = lower_max
-        return arr
+        pass
 
 
 class Relabel(LoopEntryTransform):
@@ -138,9 +111,7 @@ class Relabel(LoopEntryTransform):
         self.label_changes = label_changes
 
     def transform_entry(self, np_entry, entry, loop_i=None) -> np.ndarray:
-        for new_label, old_label in self.label_changes.items():
-            np_entry[np_entry == old_label] = new_label
-        return np_entry
+        pass
 
 
 class Reshape(LoopEntryTransform):
@@ -156,7 +127,7 @@ class Reshape(LoopEntryTransform):
         self.shapes = shapes
 
     def transform_entry(self, np_entry, entry, loop_i=None) -> np.ndarray:
-        return np.reshape(np_entry, self.shapes[entry])
+        pass
 
 
 class Permute(LoopEntryTransform):
@@ -166,7 +137,7 @@ class Permute(LoopEntryTransform):
         self.permutation = permutation
 
     def transform_entry(self, np_entry, entry, loop_i=None) -> np.ndarray:
-        return np.transpose(np_entry, self.permutation)
+        pass
 
 
 class Squeeze(LoopEntryTransform):
@@ -176,7 +147,7 @@ class Squeeze(LoopEntryTransform):
         self.squeeze_axis = squeeze_axis
 
     def transform_entry(self, np_entry, entry, loop_i=None) -> np.ndarray:
-        return np_entry.squeeze(self.squeeze_axis)
+        pass
 
 
 class UnSqueeze(LoopEntryTransform):
@@ -186,7 +157,7 @@ class UnSqueeze(LoopEntryTransform):
         self.axis = axis
 
     def transform_entry(self, np_entry, entry, loop_i=None) -> np.ndarray:
-        return np.expand_dims(np_entry, self.axis)
+        pass
 
 
 class SizeCorrection(Transform):
@@ -283,24 +254,8 @@ class RandomCrop(LoopEntryTransform):
         self.slices = None
 
     def transform_entry(self, np_entry, entry, loop_i=None) -> np.ndarray:
-        current_size = np_entry.shape[-len(self.size):]
-        dim_diff = np_entry.ndim - len(self.size)
-
-        if entry == self.entries[0]:
-            # define offset for first of the entries -> apply on the others
-            mins = np.zeros(3, dtype=np.int)
-            maxs = np.subtract(current_size, self.size)
-            if (maxs < 0).any():
-                raise ValueError('current size is not large enough for crop')
-
-            offset = np.random.randint(mins, maxs + 1, len(self.size))
-            self.slices = tuple([slice(offset[i], offset[i]+self.size[i]) for i in range(len(offset))])
-
-        slices = dim_diff*(slice(None),) + self.slices
-        return np_entry[slices]
+        pass
 
 
 def check_and_return(obj, type_):
-    if not isinstance(obj, type_):
-        raise ValueError("entry must be '{}'".format(type_.__name__))
-    return obj
+    pass

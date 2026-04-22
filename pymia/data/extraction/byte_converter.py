@@ -11,9 +11,4 @@ def convert_to_string(data):
     Returns:
         The converted data as :obj:`str` or list of :obj:`str`.
     """
-    if isinstance(data, bytes):
-        return data.decode('utf-8')
-    elif isinstance(data, list):
-        return [convert_to_string(d) for d in data]
-    else:
-        return data
+    pass

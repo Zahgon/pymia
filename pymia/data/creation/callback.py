@@ -58,31 +58,26 @@ class ComposeCallback(Callback):
         self.callbacks = callbacks
 
     def on_start(self, params: dict):
-        for c in self.callbacks:
-            c.on_start(params)
+        pass
 
     def on_end(self, params: dict):
-        for c in self.callbacks:
-            c.on_end(params)
+        pass
 
     def on_subject(self, params: dict):
-        for c in self.callbacks:
-            c.on_subject(params)
+        pass
 
 
 class MonitoringCallback(Callback):
     """Callback that monitors the dataset creation process by logging the progress to the console."""
 
     def on_start(self, params: dict):
-        print('start dataset creation')
+        pass
 
     def on_subject(self, params: dict):
-        index = params[defs.KEY_SUBJECT_INDEX]
-        subject_files = params[defs.KEY_SUBJECT_FILES]
-        print('[{}/{}] {}'.format(index + 1, len(subject_files), subject_files[index].subject))
+        pass
 
     def on_end(self, params: dict):
-        print('dataset creation finished')
+        pass
 
 
 class WriteDataCallback(Callback):
@@ -96,14 +91,7 @@ class WriteDataCallback(Callback):
         self.writer = writer
 
     def on_subject(self, params: dict):
-        subject_files = params[defs.KEY_SUBJECT_FILES]
-        subject_index = params[defs.KEY_SUBJECT_INDEX]
-
-        index_str = defs.subject_index_to_str(subject_index, len(subject_files))
-
-        for category in params[defs.KEY_CATEGORIES]:
-            data = params[category]
-            self.writer.write('{}/{}'.format(defs.LOC_DATA_PLACEHOLDER.format(category), index_str), data, dtype=data.dtype)
+        pass
 
 
 class WriteEssentialCallback(Callback):
@@ -118,28 +106,10 @@ class WriteEssentialCallback(Callback):
         self.reserved_for_shape = False
 
     def on_start(self, params: dict):
-        subject_count = len(params[defs.KEY_SUBJECT_FILES])
-        self.writer.reserve(defs.LOC_SUBJECT, (subject_count,), str)
-        self.reserved_for_shape = False
+        pass
 
     def on_subject(self, params: dict):
-        subject_files = params[defs.KEY_SUBJECT_FILES]
-        subject_index = params[defs.KEY_SUBJECT_INDEX]
-
-        # subject identifier/name
-        subject = subject_files[subject_index].subject
-        self.writer.fill(defs.LOC_SUBJECT, subject, expr.IndexExpression(subject_index))
-
-        # reserve memory for shape, not in on_start since ndim not known
-        if not self.reserved_for_shape:
-            for category in params[defs.KEY_CATEGORIES]:
-                self.writer.reserve(defs.LOC_SHAPE_PLACEHOLDER.format(category),
-                                    (len(subject_files), params[category].ndim), dtype=np.uint16)
-            self.reserved_for_shape = True
-
-        for category in params[defs.KEY_CATEGORIES]:
-            shape = params[category].shape
-            self.writer.fill(defs.LOC_SHAPE_PLACEHOLDER.format(category), shape, expr.IndexExpression(subject_index))
+        pass
 
 
 class WriteImageInformationCallback(Callback):
@@ -156,20 +126,10 @@ class WriteImageInformationCallback(Callback):
         self.new_subject = False
 
     def on_start(self, params: dict):
-        subject_count = len(params[defs.KEY_SUBJECT_FILES])
-        self.writer.reserve(defs.LOC_IMGPROP_SHAPE, (subject_count, 3), dtype=np.uint16)
-        self.writer.reserve(defs.LOC_IMGPROP_ORIGIN, (subject_count, 3), dtype=np.float)
-        self.writer.reserve(defs.LOC_IMGPROP_DIRECTION, (subject_count, 9), dtype=np.float)
-        self.writer.reserve(defs.LOC_IMGPROP_SPACING, (subject_count, 3), dtype=np.float)
+        pass
 
     def on_subject(self, params: dict):
-        subject_index = params[defs.KEY_SUBJECT_INDEX]
-        properties = params[defs.KEY_PLACEHOLDER_PROPERTIES.format(self.category)]  # type: conv.ImageProperties
-
-        self.writer.fill(defs.LOC_IMGPROP_SHAPE, properties.size, expr.IndexExpression(subject_index))
-        self.writer.fill(defs.LOC_IMGPROP_ORIGIN, properties.origin, expr.IndexExpression(subject_index))
-        self.writer.fill(defs.LOC_IMGPROP_DIRECTION, properties.direction, expr.IndexExpression(subject_index))
-        self.writer.fill(defs.LOC_IMGPROP_SPACING, properties.spacing, expr.IndexExpression(subject_index))
+        pass
 
 
 class WriteNamesCallback(Callback):
@@ -183,9 +143,7 @@ class WriteNamesCallback(Callback):
         self.writer = writer
 
     def on_start(self, params: dict):
-        for category in params[defs.KEY_CATEGORIES]:
-            self.writer.write(defs.LOC_NAMES_PLACEHOLDER.format(category),
-                              params[defs.KEY_PLACEHOLDER_NAMES.format(category)], dtype='str')
+        pass
 
 
 class WriteFilesCallback(Callback):
@@ -201,32 +159,13 @@ class WriteFilesCallback(Callback):
 
     @staticmethod
     def _get_common_path(subject_files):
-        def get_subject_common(subject_file: subj.SubjectFile):
-            return os.path.commonpath(list(subject_file.get_all_files().values()))
-        return os.path.commonpath([get_subject_common(sf) for sf in subject_files])
+        pass
 
     def on_start(self, params: dict):
-        subject_files = params[defs.KEY_SUBJECT_FILES]
-        self.file_root = self._get_common_path(subject_files)
-        if os.path.isfile(self.file_root):  # only the case if only one file
-            self.file_root = os.path.dirname(self.file_root)
-        self.writer.write(defs.LOC_FILES_ROOT, self.file_root, dtype='str')
-
-        for category in params[defs.KEY_CATEGORIES]:
-            self.writer.reserve(defs.LOC_FILES_PLACEHOLDER.format(category),
-                                (len(subject_files), len(params[defs.KEY_PLACEHOLDER_NAMES.format(category)])), dtype='str')
+        pass
 
     def on_subject(self, params: dict):
-        subject_index = params[defs.KEY_SUBJECT_INDEX]
-        subject_files = params[defs.KEY_SUBJECT_FILES]
-
-        subject_file = subject_files[subject_index]  # type: subj.SubjectFile
-
-        for category in params[defs.KEY_CATEGORIES]:
-            for index, file_name in enumerate(subject_file.categories[category].entries.values()):
-                relative_path = os.path.relpath(file_name, self.file_root)
-                index_expr = expr.IndexExpression(indexing=[subject_index, index], axis=(0, 1))
-                self.writer.fill(defs.LOC_FILES_PLACEHOLDER.format(category), relative_path, index_expr)
+        pass
 
 
 def get_default_callbacks(writer: wr.Writer, meta_only=False) -> ComposeCallback:

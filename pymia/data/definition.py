@@ -2,9 +2,7 @@
 
 
 def subject_index_to_str(subject_index, nb_subjects):
-    max_digits = len(str(nb_subjects))
-    index_str = '{{:0{}}}'.format(max_digits).format(subject_index)
-    return index_str
+    pass
 
 
 # location strings for the database

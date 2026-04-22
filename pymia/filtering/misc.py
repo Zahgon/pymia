@@ -32,14 +32,7 @@ class Relabel(pymia_fltr.Filter):
         Returns:
             sitk.Image: The filtered image.
         """
-        np_img = sitk.GetArrayFromImage(image)
-        new_np_img = np_img.copy()
-        for new_label, old_labels in self.label_changes.items():
-            mask = np.in1d(np_img.ravel(), old_labels).reshape(np_img.shape)
-            new_np_img[mask] = new_label
-        new_img = sitk.GetImageFromArray(new_np_img)
-        new_img.CopyInformation(image)
-        return new_img
+        pass
 
     def __str__(self):
         """Gets a printable string representation.
@@ -90,40 +83,7 @@ class SizeCorrection(pymia_fltr.Filter):
         Returns:
             sitk.Image: The filtered image.
         """
-        if params is None:
-            raise ValueError('ShapeParams argument is missing')
-        if image.GetDimension() != params.dims:
-            raise ValueError('image dimension {} is not compatible with reference shape dimension {}'
-                             .format(image.GetDimension(), params.dims))
-
-        image_shape = image.GetSize()
-        crop = [params.dims*[0], params.dims*[0]]
-        pad = [params.dims*[0], params.dims*[0]]
-        for dim in range(params.dims):
-            ref_size = params.reference_shape[dim]
-            dim_size = image_shape[dim]
-            if dim_size > ref_size:
-                if self.two_sided:
-                    crop[0][dim] = (dim_size - ref_size) // 2
-                    crop[1][dim] = (dim_size - ref_size) // 2 + ((dim_size - ref_size) % 2)
-                else:
-                    crop[0][dim] = (dim_size - ref_size)
-            elif dim_size < ref_size:
-                if self.two_sided:
-                    pad[0][dim] = (ref_size - dim_size) // 2
-                    pad[1][dim] = (ref_size - dim_size) // 2 + ((ref_size - dim_size) % 2)
-                else:
-                    pad[0][dim] = (ref_size - dim_size)
-
-        crop_needed = any(any(c) for c in crop)
-        if crop_needed:
-            image = sitk.Crop(image, crop[0], crop[1])
-
-        pad_needed = any(any(p) for p in pad)
-        if pad_needed:
-            image = sitk.ConstantPad(image, pad[0], pad[1], self.pad_constant)
-
-        return image
+        pass
 
     def __str__(self):
         """Gets a printable string representation.
@@ -170,23 +130,7 @@ class CmdlineExecutor(pymia_fltr.Filter):
         Returns:
             sitk.Image: The filtered image.
         """
-        temp_dir = tempfile.gettempdir()
-        temp_in = os.path.join(temp_dir, 'in.nii')
-        sitk.WriteImage(image, temp_in)
-        temp_out = os.path.join(temp_dir, 'out.nii')
-
-        cmd = [self.executable_path, temp_in, temp_out]
-        if params is not None:
-            cmd = cmd + params.arguments
-
-        subprocess.run(cmd, check=True)
-        out_image = sitk.ReadImage(temp_out, image.GetPixelID())
-
-        # clean up
-        os.remove(temp_in)
-        os.remove(temp_out)
-
-        return out_image
+        pass
 
     def __str__(self):
         """Gets a printable string representation.

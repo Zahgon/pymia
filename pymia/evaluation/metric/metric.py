@@ -16,7 +16,7 @@ def get_reconstruction_metrics():
     Returns:
         list[Metric]: A list of metrics.
     """
-    return [PeakSignalToNoiseRatio(), StructuralSimilarityIndexMeasure()]
+    pass
 
 
 def get_segmentation_metrics():

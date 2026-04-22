@@ -14,6 +14,5 @@ def get_tf_generator(data_source: extr.PymiaDatasource):
         generator: Function that loops over the entire datasource and yields all entries.
     """
     def generator():
-        for i in range(len(data_source)):
-            yield data_source[i]
+        pass
     return generator

@@ -38,7 +38,7 @@ class ImageProperties:
         Returns:
             bool: True if the image is two-dimensional; otherwise, False.
         """
-        return self.dimensions == 2
+        pass
 
     def is_three_dimensional(self) -> bool:
         """Determines whether the image is three-dimensional.
@@ -46,7 +46,7 @@ class ImageProperties:
         Returns:
             bool: True if the image is three-dimensional; otherwise, False.
         """
-        return self.dimensions == 3
+        pass
 
     def is_vector_image(self) -> bool:
         """Determines whether the image is a vector image.
@@ -54,7 +54,7 @@ class ImageProperties:
         Returns:
             bool: True for vector images; False for scalar images.
         """
-        return self.number_of_components_per_pixel > 1
+        pass
 
     def __str__(self):
         """Gets a printable string representation.
@@ -138,28 +138,7 @@ class NumpySimpleITKImageBridge:
         Returns:
             sitk.Image: The SimpleITK image.
         """
-
-        is_vector = False
-        if not array.shape == properties.size[::-1]:
-            # we need to reshape the array
-
-            if array.ndim == 1:
-                array = array.reshape(properties.size[::-1])
-            elif array.ndim == 2:
-                is_vector = True
-                array = array.reshape((properties.size[::-1] + (array.shape[1],)))
-            elif array.ndim == len(properties.size) + 1:
-                is_vector = True
-                # no need to reshape
-            else:
-                raise ValueError('array shape {} not supported'.format(array.shape))
-
-        image = sitk.GetImageFromArray(array, is_vector)
-        image.SetOrigin(properties.origin)
-        image.SetSpacing(properties.spacing)
-        image.SetDirection(properties.direction)
-
-        return image
+        pass
 
 
 class SimpleITKNumpyImageBridge:
@@ -181,8 +160,4 @@ class SimpleITKNumpyImageBridge:
         Raises:
             ValueError: If `image` is `None`.
         """
-
-        if image is None:
-            raise ValueError('Parameter image can not be None')
-
-        return sitk.GetArrayFromImage(image), ImageProperties(image)
+        pass

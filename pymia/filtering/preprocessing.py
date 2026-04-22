@@ -59,11 +59,7 @@ class BiasFieldCorrector(pymia_fltr.Filter):
         Returns:
             sitk.Image: The bias field corrected image.
         """
-
-        mask = params.mask if params is not None else sitk.OtsuThreshold(image, 0, 1, 200)
-        return sitk.N4BiasFieldCorrection(image, mask, self.convergence_threshold, self.max_iterations,
-                                          self.fullwidth_at_halfmax, self.filter_noise, self.histogram_bins,
-                                          self.control_points, self.spline_order)
+        pass
 
     def __str__(self):
         """Gets a printable string representation.
@@ -113,11 +109,7 @@ class GradientAnisotropicDiffusion(pymia_fltr.Filter):
         Returns:
             sitk.Image: The smoothed image.
         """
-        return sitk.GradientAnisotropicDiffusion(sitk.Cast(image, sitk.sitkFloat32),
-                                                 self.time_step,
-                                                 self.conductance,
-                                                 self.conductance_scaling_update_interval,
-                                                 self.no_iterations)
+        pass
 
     def __str__(self):
         """Gets a printable string representation.
@@ -146,17 +138,7 @@ class NormalizeZScore(pymia_fltr.Filter):
         Returns:
             sitk.Image: The normalized image.
         """
-
-        img_arr = sitk.GetArrayFromImage(image)
-
-        mean = img_arr.mean()
-        std = img_arr.std()
-        img_arr = (img_arr - mean) / std
-
-        img_out = sitk.GetImageFromArray(img_arr)
-        img_out.CopyInformation(image)
-
-        return img_out
+        pass
 
     def __str__(self):
         """Gets a printable string representation.
@@ -191,8 +173,7 @@ class RescaleIntensity(pymia_fltr.Filter):
         Returns:
             sitk.Image: The intensity rescaled image.
         """
-
-        return sitk.RescaleIntensity(image, self.min_intensity, self.max_intensity)
+        pass
 
     def __str__(self):
         """Gets a printable string representation.
@@ -242,11 +223,7 @@ class HistogramMatcher(pymia_fltr.Filter):
         Returns:
             sitk.Image: The filtered image.
         """
-        if params is None:
-            raise ValueError('Parameter with reference image is required')
-
-        return sitk.HistogramMatching(image, params.reference_image, self.histogram_levels, self.match_points,
-                                      self.threshold_mean_intensity)
+        pass
 
     def __str__(self):
         """Gets a printable string representation.

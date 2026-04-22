@@ -41,8 +41,7 @@ class ComposeExtractor(Extractor):
 
     def extract(self, reader: rd.Reader, params: dict, extracted: dict) -> None:
         """see :meth:`.Extractor.extract`"""
-        for e in self.extractors:
-            e.extract(reader, params, extracted)
+        pass
 
 
 class NamesExtractor(Extractor):
@@ -66,20 +65,10 @@ class NamesExtractor(Extractor):
 
     def extract(self, reader: rd.Reader, params: dict, extracted: dict) -> None:
         """see :meth:`.Extractor.extract`"""
-        if not self.cache or self.cached_result is None:
-            d = self._extract(reader)
-            self.cached_result = d
-        else:
-            d = self.cached_result
-
-        for k, v in d.items():
-            extracted[k] = byte_converter.convert_to_string(v)
+        pass
 
     def _extract(self, reader: rd.Reader):
-        d = {}
-        for category in self.categories:
-            d[defs.KEY_PLACEHOLDER_NAMES.format(category)] = reader.read(defs.LOC_NAMES_PLACEHOLDER.format(category))
-        return d
+        pass
 
 
 class SubjectExtractor(Extractor):
@@ -93,9 +82,7 @@ class SubjectExtractor(Extractor):
 
     def extract(self, reader: rd.Reader, params: dict, extracted: dict) -> None:
         """see :meth:`.Extractor.extract`"""
-        extracted[defs.KEY_SUBJECT_INDEX] = params[defs.KEY_SUBJECT_INDEX]
-        subject_index_expr = expr.IndexExpression(params[defs.KEY_SUBJECT_INDEX])
-        extracted[defs.KEY_SUBJECT] = byte_converter.convert_to_string(reader.read(defs.LOC_SUBJECT, subject_index_expr))
+        pass
 
 
 class IndexingExtractor(Extractor):
@@ -119,12 +106,7 @@ class IndexingExtractor(Extractor):
 
     def extract(self, reader: rd.Reader, params: dict, extracted: dict) -> None:
         """see :meth:`.Extractor.extract`"""
-        extracted[defs.KEY_SUBJECT_INDEX] = params[defs.KEY_SUBJECT_INDEX]
-        index_expression = params[defs.KEY_INDEX_EXPR]
-        if self.do_pickle:
-            # pickle to prevent from problems since own class
-            index_expression = pickle.dumps(index_expression)
-        extracted[defs.KEY_INDEX_EXPR] = index_expression
+        pass
 
 
 class ImagePropertiesExtractor(Extractor):
@@ -145,25 +127,7 @@ class ImagePropertiesExtractor(Extractor):
 
     def extract(self, reader: rd.Reader, params: dict, extracted: dict) -> None:
         """see :meth:`.Extractor.extract`"""
-        subject_index_expr = expr.IndexExpression(params[defs.KEY_SUBJECT_INDEX])
-
-        shape = reader.read(defs.LOC_IMGPROP_SHAPE, subject_index_expr).tolist()
-        direction = reader.read(defs.LOC_IMGPROP_DIRECTION, subject_index_expr).tolist()
-        spacing = reader.read(defs.LOC_IMGPROP_SPACING, subject_index_expr).tolist()
-        origin = reader.read(defs.LOC_IMGPROP_ORIGIN, subject_index_expr).tolist()
-
-        # todo: everything in memory?
-        image = sitk.Image(shape, sitk.sitkUInt8)
-        image.SetDirection(direction)
-        image.SetSpacing(spacing)
-        image.SetOrigin(origin)
-        # todo number_of_components_per_pixel and pixel_id
-
-        img_properties = conv.ImageProperties(image)
-        if self.do_pickle:
-            # pickle to prevent from problems since own class
-            img_properties = pickle.dumps(img_properties)
-        extracted[defs.KEY_PROPERTIES] = img_properties
+        pass
 
 
 class FilesExtractor(Extractor):
@@ -189,19 +153,7 @@ class FilesExtractor(Extractor):
 
     def extract(self, reader: rd.Reader, params: dict, extracted: dict) -> None:
         """see :meth:`.Extractor.extract`"""
-        subject_index_expr = expr.IndexExpression(params[defs.KEY_SUBJECT_INDEX])
-
-        if not self.cache or self.cached_file_root is None:
-            file_root = reader.read(defs.LOC_FILES_ROOT)
-            self.cached_file_root = file_root
-        else:
-            file_root = self.cached_file_root
-
-        extracted[defs.KEY_FILE_ROOT] = byte_converter.convert_to_string(file_root)
-
-        for category in self.categories:
-            extracted[defs.KEY_PLACEHOLDER_FILES.format(category)] = byte_converter.convert_to_string(
-                reader.read(defs.LOC_FILES_PLACEHOLDER.format(category), subject_index_expr))
+        pass
 
 
 class SelectiveDataExtractor(Extractor):
@@ -230,34 +182,7 @@ class SelectiveDataExtractor(Extractor):
 
     def extract(self, reader: rd.Reader, params: dict, extracted: dict) -> None:
         """see :meth:`.Extractor.extract`"""
-        if defs.KEY_PLACEHOLDER_NAMES.format(self.category) not in extracted:
-            if self.names_extractor is None:
-                self.names_extractor = NamesExtractor(cache=True, categories=(self.category, ))
-            self.names_extractor.extract(reader, {}, extracted)
-
-        if self.subject_entries is None:
-            self.subject_entries = reader.get_subject_entries()
-
-        if not reader.has(defs.LOC_DATA_PLACEHOLDER.format(self.category)):
-            raise ValueError(f'SelectiveDataExtractor requires {self.category} to exist')
-
-        subject_index = params[defs.KEY_SUBJECT_INDEX]
-        index_expr = params[defs.KEY_INDEX_EXPR]
-
-        index_str = self.subject_entries[subject_index]
-        data = reader.read('{}/{}'.format(defs.LOC_DATA_PLACEHOLDER.format(self.category), index_str), index_expr)
-        entry_names = extracted[defs.KEY_PLACEHOLDER_NAMES.format(self.category)]  # type: list
-
-        if self.selection is None:
-            extracted[self.category] = byte_converter.convert_to_string(data)
-        else:
-            selection_indices = np.array([entry_names.index(s) for s in self.selection])
-            extracted[self.category] = np.take(data, selection_indices, axis=-1)
-            if isinstance(data, list):
-                # convert back to list
-                extracted[self.category] = byte_converter.convert_to_string(extracted[self.category].tolist())
-
-            extracted[defs.KEY_PLACEHOLDER_NAMES_SELECTED.format(self.category)] = list(self.selection)
+        pass
 
 
 class RandomDataExtractor(Extractor):
@@ -286,35 +211,7 @@ class RandomDataExtractor(Extractor):
 
     def extract(self, reader: rd.Reader, params: dict, extracted: dict) -> None:
         """see :meth:`.Extractor.extract`"""
-        if defs.KEY_PLACEHOLDER_NAMES.format(self.category) not in extracted:
-            if self.names_extractor is None:
-                self.names_extractor = NamesExtractor(cache=True, categories=(self.category,))
-            self.names_extractor.extract(reader, {}, extracted)
-
-        if self.subject_entries is None:
-            self.subject_entries = reader.get_subject_entries()
-
-        if not reader.has(defs.LOC_DATA_PLACEHOLDER.format(self.category)):
-            raise ValueError(f'SelectiveDataExtractor requires {self.category} to exist')
-
-        subject_index = params[defs.KEY_SUBJECT_INDEX]
-        index_expr = params[defs.KEY_INDEX_EXPR]
-
-        index_str = self.subject_entries[subject_index]
-        data = reader.read('{}/{}'.format(defs.LOC_DATA_PLACEHOLDER.format(self.category), index_str), index_expr)
-        entry_names = extracted[defs.KEY_PLACEHOLDER_NAMES.format(self.category)]  # type: list
-
-        if self.selection is None:
-            selection_indices = np.array(range(len(entry_names)))
-        else:
-            selection_indices = np.array([entry_names.index(s) for s in self.selection])
-
-        random_index = [np.random.choice(selection_indices)]  # as list to keep the last dimension with np.take
-        extracted[self.category] = np.take(data, random_index, axis=-1)
-        if isinstance(data, list):
-            # convert back to list
-            extracted[self.category] = byte_converter.convert_to_string(extracted[self.category].tolist())
-        extracted[defs.KEY_PLACEHOLDER_NAMES_SELECTED.format(self.category)] = [entry_names[random_index[0]]]
+        pass
 
 
 class ImagePropertyShapeExtractor(Extractor):
@@ -334,15 +231,7 @@ class ImagePropertyShapeExtractor(Extractor):
 
     def extract(self, reader: rd.Reader, params: dict, extracted: dict) -> None:
         """see :meth:`.Extractor.extract`"""
-        subject_index_expr = expr.IndexExpression(params[defs.KEY_SUBJECT_INDEX])
-
-        shape = reader.read(defs.LOC_IMGPROP_SHAPE, subject_index_expr)
-        if self.numpy_format:
-            tmp = shape[0]
-            shape[0] = shape[-1]
-            shape[-1] = tmp
-
-        extracted[defs.KEY_SHAPE] = tuple(shape.tolist())
+        pass
 
 
 class DataExtractor(Extractor):
@@ -364,19 +253,7 @@ class DataExtractor(Extractor):
 
     def extract(self, reader: rd.Reader, params: dict, extracted: dict) -> None:
         """see :meth:`.Extractor.extract`"""
-        if self.subject_entries is None:
-            self.subject_entries = reader.get_subject_entries()
-
-        subject_index = params[defs.KEY_SUBJECT_INDEX]
-        index_expr = params[defs.KEY_INDEX_EXPR]
-
-        index_str = self.subject_entries[subject_index]
-        for category in self.categories:
-            if self.ignore_indexing:
-                data = reader.read('{}/{}'.format(defs.LOC_DATA_PLACEHOLDER.format(category), index_str))
-            else:
-                data = reader.read('{}/{}'.format(defs.LOC_DATA_PLACEHOLDER.format(category), index_str), index_expr)
-            extracted[category] = byte_converter.convert_to_string(data)
+        pass
 
 
 class PadDataExtractor(Extractor):
@@ -409,54 +286,19 @@ class PadDataExtractor(Extractor):
 
     def extract(self, reader: rd.Reader, params: dict, extracted: dict) -> None:
         """see :meth:`.Extractor.extract`"""
-        index_expr = params[defs.KEY_INDEX_EXPR]  # type: expr.IndexExpression
-
-        # Make sure all indexing is done with slices (Example: (16,) will be changed to (slice(16, 17, None),) which
-        # is equivalent), otherwise the following steps will be wrong; .
-        if any(isinstance(s, int) for s in index_expr.expression):
-            index_expr.set_indexing([slice(s, s + 1) if isinstance(s, int) else s for s in index_expr.expression])
-
-        padded_indexing = np.asarray(index_expr.get_indexing()) + self.index_diffs
-        padded_shape = tuple((padded_indexing[:, 1] - padded_indexing[:, 0]).tolist())
-
-        sub_indexing = padded_indexing.copy()
-        sub_indexing[padded_indexing > 0] = 0
-        sub_indexing = -sub_indexing
-
-        padded_indexing[padded_indexing < 0] = 0  # cannot slice outside the boundary in negative (but positive works!)
-        padded_index_expr = expr.IndexExpression(padded_indexing.tolist())
-
-        padded_params = params.copy()
-        padded_params[defs.KEY_INDEX_EXPR] = padded_index_expr
-        self.extractor.extract(reader, padded_params, extracted)
-
-        categories = self.extractor.categories if hasattr(self.extractor, 'categories') else [self.extractor.category]
-
-        for category in categories:
-            data = extracted[category]
-
-            full_pad_shape = padded_shape + data.shape[len(padded_shape):]
-            if full_pad_shape != data.shape:
-                # we could not fully extract the padded shape, use pad_fn to pad data
-                extracted[category] = self.pad_fn(data, full_pad_shape, sub_indexing)
+        pass
 
     @staticmethod
     def zero_pad(data: np.ndarray, pad_shape, sub_indexing):
         """"""
-        pad_data = np.zeros(pad_shape, dtype=data.dtype)
-
-        sub_indexing[:, 1] = sub_indexing[:, 0] + data.shape[:sub_indexing.shape[0]]
-        sub_index_expr = expr.IndexExpression(sub_indexing.tolist())
-
-        pad_data[sub_index_expr.expression] = data
-        return pad_data
+        pass
 
 
 class FilesystemDataExtractor(Extractor):
 
     @staticmethod
     def _load_stik(file_path: str, category: str):
-        return sitk.GetArrayFromImage(sitk.ReadImage(file_path))
+        pass
 
     def __init__(self, categories=(defs.KEY_IMAGES, ), load_fn=None, ignore_indexing: bool = False, override_file_root=None) -> None:
         """Extracts data of a given category.
@@ -479,23 +321,5 @@ class FilesystemDataExtractor(Extractor):
 
     def extract(self, reader: rd.Reader, params: dict, extracted: dict) -> None:
         """see :meth:`.Extractor.extract`"""
-        index_expr = params[defs.KEY_INDEX_EXPR]  # type: expr.IndexExpression
-        subject_index_expr = expr.IndexExpression(params[defs.KEY_SUBJECT_INDEX])
-
-        if self.cached_file_root is None:
-            self.cached_file_root = byte_converter.convert_to_string(reader.read(defs.LOC_FILES_ROOT))
-
-        file_root = self.cached_file_root
-
-        for category in self.categories:
-            rel_file_paths = byte_converter.convert_to_string(reader.read(defs.LOC_FILES_PLACEHOLDER.format(category), subject_index_expr))
-
-            loaded = []
-            for rel_file_path in rel_file_paths:
-                file_path = os.path.join(file_root, rel_file_path)
-                loaded.append(self.load_fn(file_path, category))
-            data = np.stack(loaded, axis=-1)
-            if not self.ignore_indexing:
-                data = data[index_expr.expression]
-            extracted[category] = data
+        pass
 

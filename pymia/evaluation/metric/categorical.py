@@ -29,12 +29,7 @@ class AreaMetric(SpacingMetric, abc.ABC):
             slice_number (int): The slice number to calculate the area.
                 Defaults to -1, which will calculate the area on the intermediate slice.
         """
-        if image.ndim == 2:
-            return image.sum() * self.spacing[0] * self.spacing[1]
-        else:
-            if slice_number == -1:
-                slice_number = image.shape[0] // 2  # use the intermediate slice
-            return image[slice_number, ...].sum() * self.spacing[1] * self.spacing[2]
+        pass
 
 
 class VolumeMetric(SpacingMetric, abc.ABC):
@@ -53,11 +48,7 @@ class VolumeMetric(SpacingMetric, abc.ABC):
         Args:
             image (np.ndarray): The binary 3-D label image.
         """
-
-        voxel_volume = np.prod(self.spacing)
-        number_of_voxels = image.sum()
-
-        return number_of_voxels * voxel_volume
+        pass
 
 
 class Accuracy(ConfusionMatrixMetric):
@@ -72,13 +63,7 @@ class Accuracy(ConfusionMatrixMetric):
 
     def calculate(self):
         """Calculates the accuracy."""
-
-        sum_ = self.confusion_matrix.tp + self.confusion_matrix.tn + self.confusion_matrix.fp + self.confusion_matrix.fn
-
-        if sum_ != 0:
-            return (self.confusion_matrix.tp + self.confusion_matrix.tn) / sum_
-        else:
-            return 0
+        pass
 
 
 class AdjustedRandIndex(ConfusionMatrixMetric):
@@ -93,35 +78,7 @@ class AdjustedRandIndex(ConfusionMatrixMetric):
 
     def calculate(self):
         """Calculates the adjusted rand index."""
-
-        tp = self.confusion_matrix.tp
-        tn = self.confusion_matrix.tn
-        fp = self.confusion_matrix.fp
-        fn = self.confusion_matrix.fn
-        n = self.confusion_matrix.n
-
-        fp_tn = tn + fp
-        tp_fn = fn + tp
-        tn_fn = tn + fn
-        tp_fp = fp + tp
-        nis = tn_fn * tn_fn + tp_fp * tp_fp
-        njs = fp_tn * fp_tn + tp_fn * tp_fn
-        sum_of_squares = tp * tp + tn * tn + fp * fp + fn * fn
-
-        a = (tp * (tp - 1) + fp * (fp - 1) + tn * (tn - 1) + fn * (fn - 1)) / 2.
-        b = (njs - sum_of_squares) / 2.
-        c = (nis - sum_of_squares) / 2.
-        d = (n * n + sum_of_squares - nis - njs) / 2.
-
-        x1 = a - ((a + c) * (a + b) / (a + b + c + d))
-        x2 = ((a + c) + (a + b)) / 2.
-        x3 = ((a + c) * (a + b)) / (a + b + c + d)
-        denominator = x2 - x3
-
-        if denominator != 0:
-            return x1 / denominator
-        else:
-            return 0
+        pass
 
 
 class AreaUnderCurve(ConfusionMatrixMetric):
@@ -136,19 +93,7 @@ class AreaUnderCurve(ConfusionMatrixMetric):
 
     def calculate(self):
         """Calculates the area under the curve."""
-
-        specificity = self.confusion_matrix.tn / (self.confusion_matrix.tn + self.confusion_matrix.fp)
-
-        false_positive_rate = 1 - specificity
-
-        if (self.confusion_matrix.tp + self.confusion_matrix.fn) == 0:
-            warnings.warn('Unable to compute area under the curve due to division by zero, returning -inf',
-                          NotComputableMetricWarning)
-            return float('-inf')
-
-        true_positive_rate = self.confusion_matrix.tp / (self.confusion_matrix.tp + self.confusion_matrix.fn)
-
-        return (true_positive_rate - false_positive_rate + 1) / 2
+        pass
 
 
 class AverageDistance(SpacingMetric):
@@ -173,24 +118,7 @@ class AverageDistance(SpacingMetric):
 
     def calculate(self):
         """Calculates the average (Hausdorff) distance."""
-
-        if np.count_nonzero(self.reference) == 0:
-            warnings.warn('Unable to compute average distance due to empty reference mask, returning inf',
-                          NotComputableMetricWarning)
-            return float('inf')
-        if np.count_nonzero(self.prediction) == 0:
-            warnings.warn('Unable to compute average distance due to empty prediction mask, returning inf',
-                          NotComputableMetricWarning)
-            return float('inf')
-
-        img_pred = sitk.GetImageFromArray(self.prediction)
-        img_pred.SetSpacing(self.spacing[::-1])
-        img_ref = sitk.GetImageFromArray(self.reference)
-        img_ref.SetSpacing(self.spacing[::-1])
-
-        distance_filter = sitk.HausdorffDistanceImageFilter()
-        distance_filter.Execute(img_pred, img_ref)
-        return distance_filter.GetAverageHausdorffDistance()
+        pass
 
 
 class CohenKappaCoefficient(ConfusionMatrixMetric):
@@ -205,24 +133,7 @@ class CohenKappaCoefficient(ConfusionMatrixMetric):
 
     def calculate(self):
         """Calculates the Cohen's kappa coefficient."""
-
-        tp = self.confusion_matrix.tp
-        tn = self.confusion_matrix.tn
-        fp = self.confusion_matrix.fp
-        fn = self.confusion_matrix.fn
-
-        agreement = tp + tn
-        chance0 = (tn + fn) * (tn + fp)
-        chance1 = (fp + tp) * (fn + tp)
-        sum_ = tn + fn + fp + tp
-        chance = (chance0 + chance1) / sum_
-
-        if (sum_ - chance) == 0:
-            warnings.warn('Unable to compute Cohen\'s kappa coefficient due to division by zero, returning -inf',
-                          NotComputableMetricWarning)
-            return float('-inf')
-
-        return (agreement - chance) / (sum_ - chance)
+        pass
 
 
 class DiceCoefficient(ConfusionMatrixMetric):
@@ -241,13 +152,7 @@ class DiceCoefficient(ConfusionMatrixMetric):
 
     def calculate(self):
         """Calculates the Dice coefficient."""
-
-        if (self.confusion_matrix.tp == 0) and \
-                ((self.confusion_matrix.tp + self.confusion_matrix.fp + self.confusion_matrix.fn) == 0):
-            return 1.
-
-        return 2 * self.confusion_matrix.tp / \
-               (2 * self.confusion_matrix.tp + self.confusion_matrix.fp + self.confusion_matrix.fn)
+        pass
 
 
 class FalseNegative(ConfusionMatrixMetric):
@@ -262,8 +167,7 @@ class FalseNegative(ConfusionMatrixMetric):
 
     def calculate(self):
         """Calculates the false negatives."""
-
-        return self.confusion_matrix.fn
+        pass
 
 
 class FalsePositive(ConfusionMatrixMetric):
@@ -278,8 +182,7 @@ class FalsePositive(ConfusionMatrixMetric):
 
     def calculate(self):
         """Calculates the false positives."""
-
-        return self.confusion_matrix.fp
+        pass
 
 
 class Fallout(ConfusionMatrixMetric):
@@ -294,9 +197,7 @@ class Fallout(ConfusionMatrixMetric):
 
     def calculate(self):
         """Calculates the fallout (false positive rate)."""
-
-        specificity = self.confusion_matrix.tn / (self.confusion_matrix.tn + self.confusion_matrix.fp)
-        return 1 - specificity
+        pass
 
 
 class FalseNegativeRate(ConfusionMatrixMetric):
@@ -311,9 +212,7 @@ class FalseNegativeRate(ConfusionMatrixMetric):
 
     def calculate(self):
         """Calculates the false negative rate."""
-
-        sensitivity = self.confusion_matrix.tp / (self.confusion_matrix.tp + self.confusion_matrix.fn)
-        return 1 - sensitivity
+        pass
 
 
 class FMeasure(ConfusionMatrixMetric):
@@ -331,21 +230,7 @@ class FMeasure(ConfusionMatrixMetric):
 
     def calculate(self):
         """Calculates the F1 measure."""
-
-        beta_squared = self.beta * self.beta
-        precision = Precision()
-        precision.confusion_matrix = self.confusion_matrix
-        precision = precision.calculate()
-        recall = Sensitivity()
-        recall.confusion_matrix = self.confusion_matrix
-        recall = recall.calculate()
-
-        denominator = beta_squared * precision + recall
-
-        if denominator != 0:
-            return (1 + beta_squared) * ((precision * recall) / denominator)
-        else:
-            return 0
+        pass
 
 
 class GlobalConsistencyError(ConfusionMatrixMetric):
@@ -362,22 +247,7 @@ class GlobalConsistencyError(ConfusionMatrixMetric):
 
     def calculate(self):
         """Calculates the global consistency error."""
-
-        tp = self.confusion_matrix.tp
-        tn = self.confusion_matrix.tn
-        fp = self.confusion_matrix.fp
-        fn = self.confusion_matrix.fn
-
-        if (tp + fn) == 0 or (tn + fp) == 0 or (tp + fp) == 0 or (tn + fn) == 0:
-            warnings.warn('Unable to compute global consistency error due to division by zero, returning inf',
-                          NotComputableMetricWarning)
-            return float('inf')
-
-        n = tp + tn + fp + fn
-        e1 = (fn * (fn + 2 * tp) / (tp + fn) + fp * (fp + 2 * tn) / (tn + fp)) / n
-        e2 = (fp * (fp + 2 * tp) / (tp + fp) + fn * (fn + 2 * tn) / (tn + fn)) / n
-
-        return min(e1, e2)
+        pass
 
 
 class HausdorffDistance(DistanceMetric):
@@ -409,29 +279,7 @@ class HausdorffDistance(DistanceMetric):
 
     def calculate(self):
         """Calculates the Hausdorff distance."""
-
-        if self.distances.distances_gt_to_pred is not None and len(self.distances.distances_gt_to_pred) > 0:
-            surfel_areas_cum_gt = np.cumsum(self.distances.surfel_areas_gt) / np.sum(self.distances.surfel_areas_gt)
-            idx = np.searchsorted(surfel_areas_cum_gt, self.percentile / 100.0)
-            perc_distance_gt_to_pred = self.distances.distances_gt_to_pred[
-                min(idx, len(self.distances.distances_gt_to_pred) - 1)]
-        else:
-            warnings.warn('Unable to compute Hausdorff distance due to empty reference mask, returning inf',
-                          NotComputableMetricWarning)
-            return float('inf')
-
-        if self.distances.distances_pred_to_gt is not None and len(self.distances.distances_pred_to_gt) > 0:
-            surfel_areas_cum_pred = (np.cumsum(self.distances.surfel_areas_pred) /
-                                     np.sum(self.distances.surfel_areas_pred))
-            idx = np.searchsorted(surfel_areas_cum_pred, self.percentile / 100.0)
-            perc_distance_pred_to_gt = self.distances.distances_pred_to_gt[
-                min(idx, len(self.distances.distances_pred_to_gt) - 1)]
-        else:
-            warnings.warn('Unable to compute Hausdorff distance due to empty prediction mask, returning inf',
-                          NotComputableMetricWarning)
-            return float('inf')
-
-        return max(perc_distance_gt_to_pred, perc_distance_pred_to_gt)
+        pass
 
 
 class InterclassCorrelation(NumpyArrayMetric):
@@ -446,28 +294,7 @@ class InterclassCorrelation(NumpyArrayMetric):
 
     def calculate(self):
         """Calculates the interclass correlation."""
-
-        gt = self.reference.flatten()
-        seg = self.prediction.flatten()
-
-        n = gt.size
-        mean_gt = gt.mean()
-        mean_seg = seg.mean()
-        mean = (mean_gt + mean_seg) / 2
-
-        m = (gt + seg) / 2
-        ssw = np.power(gt - m, 2).sum() + np.power(seg - m, 2).sum()
-        ssb = np.power(m - mean, 2).sum()
-
-        ssw /= n
-        ssb = ssb / (n - 1) * 2
-
-        if (ssb + ssw) == 0:
-            warnings.warn('Unable to compute interclass correlation due to division by zero, returning -inf',
-                          NotComputableMetricWarning)
-            return float('-inf')
-
-        return (ssb - ssw) / (ssb + ssw)
+        pass
 
 
 class JaccardCoefficient(ConfusionMatrixMetric):
@@ -482,15 +309,7 @@ class JaccardCoefficient(ConfusionMatrixMetric):
 
     def calculate(self):
         """Calculates the Jaccard coefficient."""
-
-        tp = self.confusion_matrix.tp
-        fp = self.confusion_matrix.fp
-        fn = self.confusion_matrix.fn
-
-        if tp == 0 and (tp + fp + fn) == 0:
-            return 1.
-
-        return tp / (tp + fp + fn)
+        pass
 
 
 class MahalanobisDistance(NumpyArrayMetric):
@@ -505,33 +324,7 @@ class MahalanobisDistance(NumpyArrayMetric):
 
     def calculate(self):
         """Calculates the Mahalanobis distance."""
-
-        gt_n = np.count_nonzero(self.reference)
-        seg_n = np.count_nonzero(self.prediction)
-
-        if gt_n == 0:
-            warnings.warn('Unable to compute Mahalanobis distance due to empty reference mask, returning inf',
-                          NotComputableMetricWarning)
-            return float('inf')
-        if seg_n == 0:
-            warnings.warn('Unable to compute Mahalanobis distance due to empty prediction mask, returning inf',
-                          NotComputableMetricWarning)
-            return float('inf')
-
-        gt_indices = np.flip(np.where(self.reference == 1), axis=0)
-        gt_mean = gt_indices.mean(axis=1)
-        gt_cov = np.cov(gt_indices)
-
-        seg_indices = np.flip(np.where(self.prediction == 1), axis=0)
-        seg_mean = seg_indices.mean(axis=1)
-        seg_cov = np.cov(seg_indices)
-
-        # calculate common covariance matrix
-        common_cov = (gt_n * gt_cov + seg_n * seg_cov) / (gt_n + seg_n)
-        common_cov_inv = np.linalg.inv(common_cov)
-
-        mean = gt_mean - seg_mean
-        return math.sqrt(mean.dot(common_cov_inv).dot(mean.T))
+        pass
 
 
 class MutualInformation(ConfusionMatrixMetric):
@@ -546,36 +339,7 @@ class MutualInformation(ConfusionMatrixMetric):
 
     def calculate(self):
         """Calculates the mutual information."""
-
-        tp = self.confusion_matrix.tp
-        tn = self.confusion_matrix.tn
-        fp = self.confusion_matrix.fp
-        fn = self.confusion_matrix.fn
-        n = self.confusion_matrix.n
-
-        fn_tp = fn + tp
-        fp_tp = fp + tp
-
-        if fn_tp == 0 or fn_tp / n == 1 or fp_tp == 0 or fp_tp / n == 1:
-            warnings.warn('Unable to compute mutual information due to log2 of 0, returning -inf',
-                          NotComputableMetricWarning)
-            return float('-inf')
-
-        h1 = -((fn_tp / n) * math.log2(fn_tp / n) + (1 - fn_tp / n) * math.log2(1 - fn_tp / n))
-        h2 = -((fp_tp / n) * math.log2(fp_tp / n) + (1 - fp_tp / n) * math.log2(1 - fp_tp / n))
-
-        p00 = 1 if tn == 0 else (tn / n)
-        p01 = 1 if fn == 0 else (fn / n)
-        p10 = 1 if fp == 0 else (fp / n)
-        p11 = 1 if tp == 0 else (tp / n)
-
-        h12 = -((tn / n) * math.log2(p00) +
-                (fn / n) * math.log2(p01) +
-                (fp / n) * math.log2(p10) +
-                (tp / n) * math.log2(p11))
-
-        mi = h1 + h2 - h12
-        return mi
+        pass
 
 
 class Precision(ConfusionMatrixMetric):
@@ -590,13 +354,7 @@ class Precision(ConfusionMatrixMetric):
 
     def calculate(self):
         """Calculates the precision."""
-
-        sum_ = self.confusion_matrix.tp + self.confusion_matrix.fp
-
-        if sum_ != 0:
-            return self.confusion_matrix.tp / sum_
-        else:
-            return 0
+        pass
 
 
 class PredictionArea(AreaMetric):
@@ -614,8 +372,7 @@ class PredictionArea(AreaMetric):
 
     def calculate(self):
         """Calculates the predicted area on a specified slice in mm2."""
-
-        return self._calculate_area(self.prediction, self.slice_number)
+        pass
 
 
 class PredictionVolume(VolumeMetric):
@@ -630,8 +387,7 @@ class PredictionVolume(VolumeMetric):
 
     def calculate(self):
         """Calculates the predicted volume in mm3."""
-
-        return self._calculate_volume(self.prediction)
+        pass
 
 
 class ProbabilisticDistance(NumpyArrayMetric):
@@ -646,17 +402,7 @@ class ProbabilisticDistance(NumpyArrayMetric):
 
     def calculate(self):
         """Calculates the probabilistic distance."""
-
-        gt = self.reference.flatten().astype(np.int8)
-        seg = self.prediction.flatten().astype(np.int8)
-
-        probability_difference = np.absolute(gt - seg).sum()
-        probability_joint = (gt * seg).sum()
-
-        if probability_joint != 0:
-            return probability_difference / (2. * probability_joint)
-        else:
-            return -1
+        pass
 
 
 class RandIndex(ConfusionMatrixMetric):
@@ -671,27 +417,7 @@ class RandIndex(ConfusionMatrixMetric):
 
     def calculate(self):
         """Calculates the rand index."""
-
-        tp = self.confusion_matrix.tp
-        tn = self.confusion_matrix.tn
-        fp = self.confusion_matrix.fp
-        fn = self.confusion_matrix.fn
-        n = self.confusion_matrix.n
-
-        fp_tn = tn + fp
-        tp_fn = fn + tp
-        tn_fn = tn + fn
-        tp_fp = fp + tp
-        nis = tn_fn * tn_fn + tp_fp * tp_fp
-        njs = fp_tn * fp_tn + tp_fn * tp_fn
-        sum_of_squares = tp * tp + tn * tn + fp * fp + fn * fn
-
-        a = (tp * (tp - 1) + fp * (fp - 1) + tn * (tn - 1) + fn * (fn - 1)) / 2.
-        b = (njs - sum_of_squares) / 2.
-        c = (nis - sum_of_squares) / 2.
-        d = (n * n + sum_of_squares - nis - njs) / 2.
-
-        return (a + d) / (a + b + c + d)
+        pass
 
 
 class ReferenceArea(AreaMetric):
@@ -709,8 +435,7 @@ class ReferenceArea(AreaMetric):
 
     def calculate(self):
         """Calculates the reference area on a specified slice in mm2."""
-
-        return self._calculate_area(self.reference, self.slice_number)
+        pass
 
 
 class ReferenceVolume(VolumeMetric):
@@ -725,8 +450,7 @@ class ReferenceVolume(VolumeMetric):
 
     def calculate(self):
         """Calculates the reference volume in mm3."""
-
-        return self._calculate_volume(self.reference)
+        pass
 
 
 class Sensitivity(ConfusionMatrixMetric):
@@ -741,13 +465,7 @@ class Sensitivity(ConfusionMatrixMetric):
 
     def calculate(self):
         """Calculates the sensitivity (true positive rate)."""
-
-        if (self.confusion_matrix.tp + self.confusion_matrix.fn) == 0:
-            warnings.warn('Unable to compute sensitivity due to division by zero, returning -inf',
-                          NotComputableMetricWarning)
-            return float('-inf')
-
-        return self.confusion_matrix.tp / (self.confusion_matrix.tp + self.confusion_matrix.fn)
+        pass
 
 
 class Specificity(ConfusionMatrixMetric):
@@ -762,8 +480,7 @@ class Specificity(ConfusionMatrixMetric):
 
     def calculate(self):
         """Calculates the specificity."""
-
-        return self.confusion_matrix.tn / (self.confusion_matrix.tn + self.confusion_matrix.fp)
+        pass
 
 
 class SurfaceDiceOverlap(DistanceMetric):
@@ -784,22 +501,7 @@ class SurfaceDiceOverlap(DistanceMetric):
 
     def calculate(self):
         """Calculates the surface Dice coefficient overlap."""
-
-        if self.distances.surfel_areas_pred is None:
-            warnings.warn('Unable to compute surface Dice coefficient overlap due to empty prediction mask, returning -inf',
-                          NotComputableMetricWarning)
-            return float('-inf')
-
-        if self.distances.surfel_areas_gt is None:
-            warnings.warn('Unable to compute surface Dice coefficient overlap due to empty reference mask, returning -inf',
-                          NotComputableMetricWarning)
-            return float('-inf')
-
-        overlap_gt = np.sum(self.distances.surfel_areas_gt[self.distances.distances_gt_to_pred <= self.tolerance])
-        overlap_pred = np.sum(self.distances.surfel_areas_pred[self.distances.distances_pred_to_gt <= self.tolerance])
-        surface_dice = (overlap_gt + overlap_pred) / \
-                       (np.sum(self.distances.surfel_areas_gt) + np.sum(self.distances.surfel_areas_pred))
-        return float(surface_dice)
+        pass
 
 
 class SurfaceOverlap(DistanceMetric):
@@ -826,25 +528,7 @@ class SurfaceOverlap(DistanceMetric):
 
     def calculate(self):
         """Calculates the surface overlap."""
-
-        if self.prediction_to_reference:
-            if self.distances.surfel_areas_pred is not None and np.sum(self.distances.surfel_areas_pred) > 0:
-                return float(
-                    np.sum(self.distances.surfel_areas_pred[self.distances.distances_pred_to_gt <= self.tolerance])
-                    / np.sum(self.distances.surfel_areas_pred))
-            else:
-                warnings.warn('Unable to compute surface overlap due to empty prediction mask, returning -inf',
-                              NotComputableMetricWarning)
-                return float('-inf')
-        else:
-            if self.distances.surfel_areas_gt is not None and np.sum(self.distances.surfel_areas_gt) > 0:
-                return float(
-                    np.sum(self.distances.surfel_areas_gt[self.distances.distances_gt_to_pred <= self.tolerance])
-                    / np.sum(self.distances.surfel_areas_gt))
-            else:
-                warnings.warn('Unable to compute surface overlap due to empty reference mask, returning -inf',
-                              NotComputableMetricWarning)
-                return float('-inf')
+        pass
 
 
 class TrueNegative(ConfusionMatrixMetric):
@@ -859,8 +543,7 @@ class TrueNegative(ConfusionMatrixMetric):
 
     def calculate(self):
         """Calculates the true negatives."""
-
-        return self.confusion_matrix.tn
+        pass
 
 
 class TruePositive(ConfusionMatrixMetric):
@@ -875,8 +558,7 @@ class TruePositive(ConfusionMatrixMetric):
 
     def calculate(self):
         """Calculates the true positives."""
-
-        return self.confusion_matrix.tp
+        pass
 
 
 class VariationOfInformation(ConfusionMatrixMetric):
@@ -891,38 +573,7 @@ class VariationOfInformation(ConfusionMatrixMetric):
 
     def calculate(self):
         """Calculates the variation of information."""
-
-        tp = self.confusion_matrix.tp
-        tn = self.confusion_matrix.tn
-        fp = self.confusion_matrix.fp
-        fn = self.confusion_matrix.fn
-        n = self.confusion_matrix.n
-
-        fn_tp = fn + tp
-        fp_tp = fp + tp
-
-        if fn_tp == 0 or fn_tp / n == 1 or fp_tp == 0 or fp_tp / n == 1:
-            warnings.warn('Unable to compute variation of information due to log2 of 0, returning -inf',
-                          NotComputableMetricWarning)
-            return float('-inf')
-
-        h1 = -((fn_tp / n) * math.log2(fn_tp / n) + (1 - fn_tp / n) * math.log2(1 - fn_tp / n))
-        h2 = -((fp_tp / n) * math.log2(fp_tp / n) + (1 - fp_tp / n) * math.log2(1 - fp_tp / n))
-
-        p00 = 1 if tn == 0 else (tn / n)
-        p01 = 1 if fn == 0 else (fn / n)
-        p10 = 1 if fp == 0 else (fp / n)
-        p11 = 1 if tp == 0 else (tp / n)
-
-        h12 = -((tn / n) * math.log2(p00) +
-                (fn / n) * math.log2(p01) +
-                (fp / n) * math.log2(p10) +
-                (tp / n) * math.log2(p11))
-
-        mi = h1 + h2 - h12
-
-        vi = h1 + h2 - 2 * mi
-        return vi
+        pass
 
 
 class VolumeSimilarity(ConfusionMatrixMetric):
@@ -937,14 +588,4 @@ class VolumeSimilarity(ConfusionMatrixMetric):
 
     def calculate(self):
         """Calculates the volume similarity."""
-
-        tp = self.confusion_matrix.tp
-        fp = self.confusion_matrix.fp
-        fn = self.confusion_matrix.fn
-
-        if (tp + fn + fp) == 0:
-            warnings.warn('Unable to compute volume similarity due to division by zero, returning -inf',
-                          NotComputableMetricWarning)
-            return float('-inf')
-
-        return 1 - abs(fn - fp) / (2 * tp + fn + fp)
+        pass
